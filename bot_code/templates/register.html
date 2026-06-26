@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head><meta charset="UTF-8"><title>إنشاء حساب</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"><style>body{font-family:'Cairo',sans-serif;min-height:100vh;background:#0a0a0a;display:flex;align-items:center;justify-content:center;padding:20px}.register-card{background:rgba(10,12,18,0.9);backdrop-filter:blur(18px);border-radius:2.5rem;padding:45px 35px;max-width:460px;width:100%;border:1.5px solid rgba(212,175,55,0.2)}.logo-area{text-align:center;margin-bottom:25px}.logo-area .icon{font-size:3rem}.logo-area h1{font-size:2rem;font-weight:900;background:linear-gradient(135deg,#F5D76E,#D4AF37,#B8860B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.input-group input{width:100%;padding:15px 20px;margin-bottom:15px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:1.8rem;color:#fff;font-size:1rem;outline:none}.input-group input:focus{border-color:#D4AF37}.btn-gold{width:100%;padding:15px;background:linear-gradient(135deg,#D4AF37,#B8860B);border:none;border-radius:1.8rem;color:#000;font-weight:800;font-size:1.1rem;cursor:pointer;transition:0.2s}.btn-gold:hover{transform:scale(1.02)}.links{text-align:center;margin-top:15px;color:rgba(255,255,255,0.3)}.links a{color:#D4AF37;text-decoration:none}.footer{text-align:center;margin-top:20px;color:rgba(255,255,255,0.15);font-size:0.75rem}.footer span{color:#D4AF37}.alert{background:rgba(220,53,69,0.1);border:1px solid rgba(220,53,69,0.1);border-radius:1.5rem;padding:10px;color:#f8a5a5;margin-bottom:15px;text-align:center}.alert-success{background:rgba(40,167,69,0.1);border-color:rgba(40,167,69,0.1);color:#7ddfa0}
+</style></head>
+<body>
+<div class="register-card">
+<div class="logo-area"><span class="icon">✨</span><h1>حساب جديد</h1></div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, msg in messages %}
+<div class="alert {% if category=='success' %}alert-success{% else %}alert{% endif %}">{{ msg }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+<form method="post">
+<input type="text" name="username" placeholder="👤 اسم المستخدم" required>
+<input type="email" name="email" placeholder="📧 البريد الإلكتروني" required>
+<input type="password" name="password" placeholder="🔑 كلمة المرور" required minlength="6">
+<button type="submit" class="btn-gold">🚀 إنشاء حساب</button>
+</form>
+<div class="links">لديك حساب؟ <a href="/login">تسجيل الدخول</a></div>
+<div class="footer">هذا من فضل ربي <span>🙏</span></div>
+</div>
+</body>
+</html>

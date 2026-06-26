@@ -1,0 +1,2 @@
+<div class="chat-icon" onclick="toggleChat()"><i class="fas fa-comment-dots"></i></div> -q function toggleChat() /data/data/com.termux/files/home/whatsapp-bot-project/bot_code/templates/index.html
+<div class="chat-icon" onclick="toggleChat()"><i class="fas fa-comment-dots"></i></div> -q chatBox /data/data/com.termux/files/home/whatsapp-bot-project/bot_code/templates/index.html

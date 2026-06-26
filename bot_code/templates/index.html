@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - بوت واتساب المصري</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #0a0a0f;
+            color: #e0dcd0;
+            display: flex;
+            overflow: hidden;
+            min-height: 100vh;
+        }
+        .bg-glow {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(212, 175, 55, 0.03) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 20%, rgba(212, 175, 55, 0.015) 0%, transparent 50%),
+                        #0a0a0f;
+        }
+        .tut-bg {
+            position: fixed;
+            bottom: 5%;
+            right: 3%;
+            font-size: 18rem;
+            opacity: 0.04;
+            z-index: 0;
+            pointer-events: none;
+            filter: drop-shadow(0 0 30px rgba(212, 175, 55, 0.02));
+            transform: rotate(-5deg);
+            user-select: none;
+        }
+        .sidebar {
+            width: 220px;
+            background: rgba(8, 10, 14, 0.7);
+            backdrop-filter: blur(12px);
+            border-left: 1px solid rgba(212, 175, 55, 0.04);
+            padding: 25px 15px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+        .sidebar .brand {
+            font-size: 1.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f7e08a, #d4af37, #b8860b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.04);
+            margin-bottom: 20px;
+        }
+        .sidebar .brand i { -webkit-text-fill-color: initial; color: #d4af37; margin-left: 8px; }
+        .sidebar .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            border-radius: 1rem; color: rgba(255,255,255,0.3); text-decoration: none;
+            font-weight: 600; transition: 0.15s; margin-bottom: 4px;
+        }
+        .sidebar .nav-item:hover, .sidebar .nav-item.active {
+            background: rgba(212, 175, 55, 0.03); color: #d4af37;
+        }
+        .sidebar .nav-item i { width: 22px; text-align: center; color: rgba(212, 175, 55, 0.3); }
+        .sidebar .nav-item:hover i { color: #d4af37; }
+        .sidebar .nav-item .badge {
+            margin-right: auto; background: rgba(212, 175, 55, 0.04);
+            color: #d4af37; font-size: 0.6rem; padding: 2px 10px; border-radius: 2rem;
+        }
+        .sidebar .logout { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.02); padding-top: 15px; }
+        .sidebar .logout .nav-item { color: rgba(255,100,100,0.3); }
+        .sidebar .logout .nav-item:hover { color: #ff6a6a; background: rgba(255,100,100,0.02); }
+
+        .main-content {
+            flex: 1; padding: 25px 30px; max-height: 100vh; overflow-y: auto;
+            position: relative; z-index: 5;
+        }
+        .card {
+            background: rgba(10, 12, 18, 0.4);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            border: 1px solid rgba(212, 175, 55, 0.02);
+            padding: 22px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .card:hover { border-color: rgba(212, 175, 55, 0.04); }
+        .gold-text { color: #d4af37; }
+        .stat-box {
+            background: rgba(0,0,0,0.15);
+            border-radius: 1.5rem; padding: 18px 15px;
+            text-align: center; border-right: 3px solid rgba(212, 175, 55, 0.04);
+        }
+        .stat-box:hover { border-right-color: #d4af37; background: rgba(0,0,0,0.25); }
+        .stat-box .number {
+            font-size: 2.4rem; font-weight: 900;
+            background: linear-gradient(135deg, #f7e08a, #d4af37);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stat-box .label { font-size: 0.8rem; opacity: 0.4; margin-top: 4px; }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            border: none; border-radius: 2rem; padding: 8px 22px;
+            color: #07080b; font-weight: 700;
+        }
+        .btn-gold:hover { transform: scale(1.02); }
+        .btn-outline-gold {
+            background: transparent; border: 1px solid rgba(212, 175, 55, 0.06);
+            border-radius: 2rem; padding: 6px 18px; color: #d4af37; font-weight: 600;
+        }
+        .btn-outline-gold:hover { background: rgba(212, 175, 55, 0.02); border-color: #d4af37; }
+
+        .form-control {
+            background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 2rem; color: #e0dcd0; padding: 10px 18px;
+        }
+        .form-control:focus { outline: none; border-color: rgba(212, 175, 55, 0.08); }
+        .table-custom { color: #c0b8a8; background: rgba(0,0,0,0.05); border-radius: 1.2rem; overflow: hidden; }
+        .table-custom th { color: #d4af37; border-bottom: 1px solid rgba(212, 175, 55, 0.02); padding: 12px 10px; }
+        .table-custom td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.01); }
+
+        .activity-btn {
+            background: rgba(10, 12, 18, 0.2); backdrop-filter: blur(6px);
+            border: 1px solid rgba(212, 175, 55, 0.02); border-radius: 2.5rem;
+            padding: 10px 24px; color: #a0a090; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 12px; cursor: pointer;
+        }
+        .activity-btn:hover { border-color: rgba(212, 175, 55, 0.06); color: #d4af37; }
+        .activity-btn i { color: #d4af37; }
+        .activity-panel {
+            background: rgba(10, 12, 18, 0.4); backdrop-filter: blur(10px);
+            border-radius: 1.8rem; border: 1px solid rgba(212, 175, 55, 0.02);
+            padding: 20px 25px; margin-top: 15px; display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+        .activity-panel.show { display: block; }
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(-6px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .activity-panel .item {
+            background: rgba(255,255,255,0.01); padding: 10px 16px; border-radius: 1.2rem;
+            border-right: 2px solid rgba(212, 175, 55, 0.02);
+            color: #c0b8a8;
+        }
+        .activity-panel .item strong { color: #d4af37; font-weight: 700; }
+
+        .chat-icon {
+            position: fixed; bottom: 20px; left: 20px;
+            background: linear-gradient(135deg, #d4af37, #b8860b);
+            border-radius: 50%; width: 56px; height: 56px;
+            display: flex; align-items: center; justify-content: center;
+            color: #07080b; font-size: 1.5rem; cursor: pointer; z-index: 999;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.02);
+        }
+        .chat-icon:hover { transform: scale(1.06); }
+        .chat-box {
+            position: fixed; bottom: 90px; left: 20px; width: 340px; max-height: 450px;
+            background: rgba(10, 12, 18, 0.85); backdrop-filter: blur(16px);
+            border-radius: 1.8rem; border: 1px solid rgba(212, 175, 55, 0.02);
+            padding: 15px; display: none; z-index: 998; overflow-y: auto;
+        }
+        .chat-box .msg { padding: 8px 14px; border-radius: 1.2rem; margin-bottom: 8px; max-width: 88%; font-size: 0.9rem; }
+        .chat-box .user { background: rgba(212, 175, 55, 0.01); color: #e0dcd0; margin-right: auto; }
+        .chat-box .bot { background: rgba(255,255,255,0.01); color: #d4af37; margin-left: auto; }
+        .chat-input { display: flex; gap: 10px; margin-top: 10px; }
+        .chat-input input { flex: 1; padding: 8px 16px; border-radius: 2rem; border: none; background: rgba(255,255,255,0.02); color: #e0dcd0; outline: none; }
+        .chat-input input:focus { background: rgba(255,255,255,0.03); }
+        .chat-input button { background: #d4af37; border: none; border-radius: 50%; width: 38px; height: 38px; color: #07080b; }
+        .chat-input button:hover { transform: scale(1.05); }
+
+        .float-review {
+            position: fixed; right: 15px; bottom: 140px;
+            background: rgba(10, 12, 18, 0.3); backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, 0.01); border-radius: 1.2rem;
+            padding: 8px 16px; color: rgba(255,255,255,0.15); font-size: 0.75rem;
+            max-width: 160px; animation: floatAnim 4s ease-in-out infinite; z-index: 997;
+        }
+        @keyframes floatAnim { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        .signature { text-align: center; padding: 15px 0 5px; color: rgba(255,255,255,0.08); font-size: 0.9rem; }
+        .signature .name { font-size: 1.1rem; background: linear-gradient(135deg, #f7e08a, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
+        .signature .thanks { color: rgba(255,255,255,0.15); font-size: 0.8rem; margin-top: 2px; }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; padding: 15px 8px; }
+            .sidebar .brand { font-size: 0; }
+            .sidebar .brand i { font-size: 1.8rem; margin: 0; -webkit-text-fill-color: initial; color: #d4af37; }
+            .sidebar .nav-item span { display: none; }
+            .sidebar .nav-item { justify-content: center; padding: 12px 0; }
+            .sidebar .nav-item .badge { display: none; }
+            .main-content { padding: 15px; }
+            .chat-box { width: 280px; left: 10px; bottom: 80px; }
+            .float-review { display: none; }
+            .tut-bg { font-size: 10rem; bottom: 2%; right: 2%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="tut-bg"><span>⚱️</span></div>
+<div class="bg-glow"></div>
+
+<div class="sidebar">
+    <div class="brand"><i class="fas fa-crown"></i> بوت واتساب</div>
+    <a href="/" class="nav-item active"><i class="fas fa-home"></i> <span>الرئيسية</span></a>
+    <a href="/profile" class="nav-item"><i class="fas fa-user"></i> <span>حسابي</span></a>
+    <a href="/pricing" class="nav-item"><i class="fas fa-gem"></i> <span>الباقات</span></a>
+    <a href="/instances" class="nav-item"><i class="fas fa-phone"></i> <span>أرقامي</span></a>
+    <a href="/templates" class="nav-item"><i class="fas fa-file-alt"></i> <span>قوالب</span></a>
+    <a href="/schedule" class="nav-item"><i class="fas fa-clock"></i> <span>جدولة</span></a>
+    <a href="/analytics" class="nav-item"><i class="fas fa-chart-line"></i> <span>تقارير</span></a>
+    <a href="/logs" class="nav-item"><i class="fas fa-history"></i> <span>سجلات الإرسال</span></a>
+    {% if current_user.username == 'admin' %}
+    <a href="/admin/dashboard" class="nav-item"><i class="fas fa-crown"></i> <span>لوحة المدير</span> <span class="badge">Admin</span></a>
+    {% endif %}
+    <a href="/send_reminder" class="nav-item"><i class="fab fa-whatsapp"></i> <span>تذكيرات</span></a>
+    <div class="mt-3 d-flex gap-2 flex-wrap">
+        <a href="/export_customers" class="btn btn-outline-gold"><i class="fas fa-download"></i> تحميل العملاء (Excel)</a>
+        <form method="post" action="/import_customers" enctype="multipart/form-data" style="display:inline;">
+            <input type="file" name="file" accept=".xlsx,.csv" required style="display:inline;color:#fff;background:#0d1a24;padding:6px 12px;border-radius:2rem;border:1px solid rgba(212,175,55,0.2);">
+            <button type="submit" class="btn btn-gold btn-sm"><i class="fas fa-upload"></i> استيراد</button>
+        </form>
+    </div>
+    <a href="/run_reminder_now" class="btn btn-gold mt-2"><i class="fas fa-play"></i> تشغيل التذكيرات الآن</a>
+    <div class="logout"><a href="/logout" class="nav-item"><i class="fas fa-sign-out-alt"></i> <span>خروج</span></a></div>
+</div>
+
+<div class="main-content">
+
+    <div class="card d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <h3 class="gold-text" style="font-weight:900;"><i class="fas fa-robot"></i> مرحباً {{ current_user.username }}!</h3>
+            <small style="opacity:0.3;">الباقة: <span class="gold-text">{{ current_user.subscription_plan }}</span> | ينتهي: {{ current_user.subscription_expiry or 'تجريبي' }}</small>
+        </div>
+        <div>
+            <div class="activity-btn" onclick="toggleActivity()">
+                <i class="fas fa-chart-simple"></i> <span>📊 النشاط</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="activity-panel" id="activityPanel">
+        <div class="row g-2">
+            <div class="col-md-3 col-6 item"><i class="fas fa-users gold-text"></i> العملاء: <strong>{{ customers|length }}</strong></div>
+            <div class="col-md-3 col-6 item"><i class="fas fa-user-check gold-text"></i> نشطون: <strong>{{ customers|selectattr('status', 'equalto', 'active')|list|length }}</strong></div>
+            <div class="col-md-3 col-6 item"><i class="fas fa-clock gold-text"></i> منتهيون: <strong>{{ customers|selectattr('status', 'equalto', 'inactive')|list|length }}</strong></div>
+            <div class="col-md-3 col-6 item"><i class="fas fa-crown gold-text"></i> الباقة: <strong>{{ current_user.subscription_plan }}</strong></div>
+            <div class="col-md-3 col-6 item"><i class="fas fa-calendar-alt gold-text"></i> ينتهي: <strong>{{ current_user.subscription_expiry or 'تجريبي' }}</strong></div>
+            <div class="col-md-3 col-6 item"><i class="fas fa-users-cog gold-text"></i> حد العملاء: <strong>{{ current_user.max_clients }}</strong></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3 col-6"><div class="stat-box"><div class="number">{{ customers|length }}</div><div class="label">👥 العملاء</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-box"><div class="number">{{ current_user.max_clients }}</div><div class="label">📋 الحد الأقصى</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-box"><div class="number">{{ current_user.subscription_expiry or '---' }}</div><div class="label">⏳ ينتهي</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-box" style="border-right-color:{% if current_user.has_active_subscription() %}#5b8a5b{% else %}#b05a5a{% endif %};"><div class="number" style="-webkit-text-fill-color:{% if current_user.has_active_subscription() %}#5b8a5b{% else %}#b05a5a{% endif %};">{% if current_user.has_active_subscription() %}✅{% else %}❌{% endif %}</div><div class="label">الحالة</div></div></div>
+    </div>
+
+    <div class="card">
+        <h5 class="gold-text"><i class="fas fa-users"></i> إدارة العملاء</h5>
+        <form action="/add" method="post" class="row g-2">
+            <div class="col-md-4"><input type="text" name="phone" class="form-control" placeholder="📞 رقم العميل" required></div>
+            <div class="col-md-3"><input type="text" name="name" class="form-control" placeholder="👤 الاسم" required></div>
+            <div class="col-md-3"><input type="date" name="expiry" class="form-control" required></div>
+            <div class="col-md-2"><button type="submit" class="btn-gold w-100">➕ إضافة</button></div>
+        </form>
+        <div class="table-responsive mt-3">
+            <table class="table table-custom">
+                <thead><tr><th>📞 الرقم</th><th>👤 الاسم</th><th>📅 الانتهاء</th><th>الحالة</th><th>🗑️</th></tr></thead>
+                <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td>{{ c.phone }}</td>
+                    <td>{{ c.name }}</td>
+                    <td>{{ c.expiry_date }}</td>
+                    <td><span class="badge" style="background:{% if c.status == 'active' %}#3a6a3a{% else %}#3a2a2a{% endif %};border-radius:1rem;padding:4px 12px;">{{ c.status }}</span></td>
+                    <td><a href="/delete/{{ c.id }}" class="btn btn-danger btn-sm" style="border-radius:2rem;background:rgba(180,70,70,0.02);border:1px solid rgba(180,70,70,0.02);color:#b05a5a;" onclick="return confirm('حذف العميل؟')">✖</a></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="signature">
+        <div class="name">SWE. Hosam Aldeen Helmy</div>
+        <div class="thanks">✨ هذا من فضل ربي ✨</div>
+    </div>
+</div>
+
+<!-- أيقونة الشات العائمة -->
+<div class="chat-icon" onclick="toggleChat()"><i class="fas fa-comment-dots"></i></div>
+
+<!-- نافذة الشات -->
+<div class="chat-box" id="chatBox">
+    <div style="color:#d4af37;font-weight:700;border-bottom:1px solid rgba(212,175,55,0.02);padding-bottom:8px;margin-bottom:10px;">
+        <i class="fas fa-robot"></i> بوت واتساب المصري
+    </div>
+    <div id="chatMessages"><div class="msg bot">مرحباً! أنا هنا عشان أساعدك 😎</div></div>
+    <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="اسألني..." onkeypress="if(event.key==='Enter') sendChat()">
+        <button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
+
+<div class="float-review" id="floatReview">🌟 "أفضل بوت واتساب!" - أحمد</div>
+
+<script>
+    let activityTimer = null;
+    function toggleActivity() {
+        const panel = document.getElementById('activityPanel');
+        if (panel.classList.contains('show')) {
+            panel.classList.remove('show');
+            clearTimeout(activityTimer);
+            activityTimer = null;
+        } else {
+            panel.classList.add('show');
+            clearTimeout(activityTimer);
+            activityTimer = setTimeout(function() {
+                panel.classList.remove('show');
+                activityTimer = null;
+            }, 20000);
+        }
+    }
+
+    function toggleChat() {
+        const box = document.getElementById('chatBox');
+        box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function sendChat() {
+        const input = document.getElementById('chatInput');
+        const msg = input.value.trim();
+        if (!msg) return;
+        const messages = document.getElementById('chatMessages');
+        messages.innerHTML += `<div class="msg user">${msg}</div>`;
+        input.value = '';
+        fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: msg })
+        })
+        .then(r => r.json())
+        .then(d => {
+            messages.innerHTML += `<div class="msg bot">${d.reply}</div>`;
+            messages.scrollTop = messages.scrollHeight;
+        });
+    }
+
+    const reviews = [
+        '🌟 "البرنامج ده خيال!" - أحمد',
+        '💎 "ربنا يبارك في المهندس حسام" - سارة',
+        '🔥 "أفضل برنامج إدارة عملاء" - كريم',
+        '😂 "الشات بيضحك أوي" - منى',
+        '🏛️ "تحفة مصرية" - محمد',
+        '❤️ "بحب البرنامج ده" - ياسمين'
+    ];
+    let idx = 0;
+    setInterval(() => {
+        const el = document.getElementById('floatReview');
+        if(el) { el.textContent = reviews[idx % reviews.length]; idx++; }
+    }, 4500);
+</script>
+</body>
+</html>

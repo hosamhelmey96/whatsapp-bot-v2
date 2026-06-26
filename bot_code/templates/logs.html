@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html dir="rtl"><head><meta charset="UTF-8"><title>سجلات الإرسال</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"><style>body{background:#0a0a0f;padding:30px;color:#e0dcd0;font-family:'Cairo',sans-serif}.card{background:rgba(18,20,30,0.4);border-radius:2rem;padding:20px;border:1px solid rgba(212,175,55,0.02)}.gold-text{color:#d4af37}.status-success{color:#28a745}.status-fail{color:#dc3545}.table-custom{color:#e0dcd0;background:rgba(0,0,0,0.2);border-radius:1rem;overflow:hidden}.table-custom th{color:#d4af37;border-bottom:1px solid rgba(212,175,55,0.06)}.table-custom td{border-bottom:1px solid rgba(255,255,255,0.02)}</style></head>
+<body><div class="container"><div class="card"><h2 class="gold-text"><i class="fas fa-history"></i> سجلات الإرسال</h2><p class="text-white-50">آخر 100 عملية إرسال</p><div class="table-responsive"><table class="table table-custom"><thead><tr><th>#</th><th>الرقم</th><th>العميل</th><th>الرسالة</th><th>الحالة</th><th>السبب</th><th>التاريخ</th></tr></thead><tbody>
+{% for log in logs %}
+<tr>
+    <td>{{ log.id }}</td>
+    <td>{{ log.phone }}</td>
+    <td>{{ log.customer_name }}</td>
+    <td>{{ log.message[:30] }}{% if log.message|length > 30 %}...{% endif %}</td>
+    <td>{% if '✅' in log.status %}<span class="status-success">{{ log.status }}</span>{% else %}<span class="status-fail">{{ log.status }}</span>{% endif %}</td>
+    <td>{{ log.error_message or '-' }}</td>
+    <td>{{ log.sent_at }}</td>
+</tr>
+{% else %}
+<tr><td colspan="7" class="text-center text-white-50">لا توجد سجلات إرسال حتى الآن</td></tr>
+{% endfor %}
+</tbody></table></div></div></div></body></html>

@@ -1,0 +1,6 @@
+
+@app.route("/chat")
+@login_required
+def chat_page():
+    return render_template("chat.html")
+ -i /@app.route("\/chat", methods=\["POST"\])/,/return jsonify/d /data/data/com.termux/files/home/whatsapp-bot-project/bot_code/app.py
